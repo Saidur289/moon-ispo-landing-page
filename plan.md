@@ -1,7 +1,12 @@
 # Moon Ifso — Landing Page & Admin Panel Master Plan
 
 > **For Any AI Agent / Developer Picking Up This Repo:**
-> Read this entire `plan.md` **AND** inspect [`./design-reference.pdf`](./design-reference.pdf) in the repository root before writing any code. Both files together preserve the full discovery session, client Facebook page audit, chosen design reference (**Style #4**), and every locked-in product & technical requirement.
+> Before writing any code, you **MUST** read:
+> 1. This entire `plan.md`
+> 2. [`./design-reference.pdf`](./design-reference.pdf) (visual Style #4 & Moon Ifso Facebook audit)
+> 3. **Both bundled anti-AI-slop UI/UX skills in `.agents/skills/`:**
+>    - [`.agents/skills/frontend-design/SKILL.md`](./.agents/skills/frontend-design/SKILL.md)
+>    - [`.agents/skills/ui-ux-pro-max/SKILL.md`](./.agents/skills/ui-ux-pro-max/SKILL.md)
 
 ---
 
@@ -26,6 +31,7 @@
 6. User confirmed the backend stack is **Laravel (PHP)**.
 7. Inspected the user's animation reference site (`https://saidur289.github.io/travel-website-landing-page/`) and locked in its **GSAP 3.12.5 + ScrollTrigger + Lenis Smooth Scroll** choreography (`blurReveal` + elastic/bouncy springs) for the Moon Ifso landing page.
 8. User requested **Meta (Facebook) Pixel & Ad Tracking setup** built in and controllable from `/admin/settings` so the client can paste their Pixel ID and run Facebook Ads anytime without touching code.
+9. User added two bundled UI/UX skills into `.agents/skills/` (`frontend-design` from Anthropic + `ui-ux-pro-max` from `nextlevelbuilder/ui-ux-pro-max-skill`) specifically to **eliminate AI slop** and guarantee bespoke, production-grade visual polish.
 
 ---
 
@@ -148,6 +154,29 @@ Full visual screenshots and tokens are preserved in [`./design-reference.pdf`](.
      - Subtle CSS accents: animated dashed SVG path (`@keyframes dashFlow`), `animate-ping` / `animate-pulse` status dots on WhatsApp/Live Stock, and smooth card lift hovers (`hover:-translate-y-1.5`, `hover:shadow-xl`).
   9. **Production Cleanup Note:**
      - **Do NOT** include the reference demo's floating `"Replay GSAP / Inspect Motion"` debug bar in the production Moon Ifso website.
+
+---
+
+## 3.6. Mandatory UI/UX Skills & Anti-AI-Slop Standards
+
+To prevent generic "AI slop" layouts, **both skills are bundled directly inside this repository under `.agents/skills/`** and MUST be applied during design & implementation:
+
+1. **Anthropic `frontend-design` Skill** — [`.agents/skills/frontend-design/SKILL.md`](./.agents/skills/frontend-design/SKILL.md)
+   - **Avoid AI-slop tells:** No generic identical SaaS card grids with uniform grey drop-shadows, no purple/neon gradient washes, no tracked-out `ALL-CAPS` eyebrows above every single heading, no arbitrary `01 / 02 / 03` decorative numbers on non-sequential content, no `→` arrows stuffed onto every button, and no cliché copywriting filler.
+   - **Intentional visual identity:** Ground every layout choice in **Moon Ifso's real subject matter** (handmade 3D lunar wall-mounted lighting for Bangladeshi homes), work in a deliberate token-plan -> build -> screenshot-critique loop, and keep chrome quiet so the glowing Moon Lamp visuals and the conversion order form command attention.
+2. **UI/UX Pro Max Skill** — [`.agents/skills/ui-ux-pro-max/SKILL.md`](./.agents/skills/ui-ux-pro-max/SKILL.md)
+   - Includes searchable design intelligence (`scripts/search.py`), **`data/stacks/laravel.csv`**, **`data/stacks/html-tailwind.csv`**, `data/motion.csv`, `references/pro-rules.md`, and `references/quick-reference.md`.
+   - Before coding Blade views, agents can run:
+     ```bash
+     python .agents/skills/ui-ux-pro-max/scripts/search.py "ecommerce lighting landing page" --design-system -p "Moon Ifso"
+     python .agents/skills/ui-ux-pro-max/scripts/search.py "blade form validation" --stack laravel
+     python .agents/skills/ui-ux-pro-max/scripts/search.py "checkout mobile form" --domain ux
+     ```
+   - **Non-negotiable quality floor (`pro-rules.md`):**
+     - **SVG icons only** (Lucide / Heroicons) for UI controls — never use raw emojis as UI icons (emojis may only appear inside brand copy where authentic).
+     - **Accessibility:** WCAG `4.5:1` text contrast, visible keyboard focus rings, proper `<label>` elements (never placeholder-only inputs), inline field-level error messages next to invalid inputs.
+     - **Mobile Touch & Performance:** Minimum `44×44px` tap targets, `8px+` spacing between interactive pills, explicit image aspect ratios (`CLS < 0.1`), zero horizontal overflow at `375px` viewport width.
+- **Brief Precedence Rule:** Whenever a general skill default conflicts with an explicit user decision in this `plan.md` (specifically: **Style #4 bright D2C aesthetic** from `design-reference.pdf` and the **Section 3.5 GSAP + ScrollTrigger + Lenis choreography**), **this brief always wins** — apply both skills to execute the chosen Style #4 + GSAP direction at studio-grade quality with zero AI slop.
 
 ---
 
