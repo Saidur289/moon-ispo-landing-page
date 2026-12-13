@@ -11,6 +11,7 @@ Before writing any code, read both files in the repository root:
 
 ## Quick Summary
 - **Stack:** Laravel (PHP 8.2+) + Blade + Tailwind CSS + Alpine.js + MySQL / SQLite
+- **Motion & Animations:** GSAP `3.12.5` + ScrollTrigger + Lenis Smooth Scroll (`blurReveal` + elastic/bouncy springs, modeled after `https://saidur289.github.io/travel-website-landing-page/`)
 - **Product:** Handmade 3D Wall-Mounted Moon Lamp (7 sizes: `1 FT` ৳970 – `4 FT` ৳7,470; 3 light colors)
 - **Delivery:** Searchable 64-District Bangladesh dropdown with Admin-controlled per-district delivery charges
 - **Checkout:** Cash on Delivery (COD) + Manual bKash / Nagad (`TrxID`) + Pre-filled WhatsApp Order

@@ -23,6 +23,8 @@
    - **Placeholder / AI-generated visuals** initially (easily replaceable once the client supplies final studio photos).
 4. Explored 4 live lighting & moon lamp reference websites (*Occhio*, *Luminaire Authentik*, *Buster + Punch*, and *The Original Moon Lamp*).
 5. The user selected **Style #4 (`https://www.theoriginalmoonlamp.com/`)** — a clean, bright, high-conversion D2C moon lamp storefront — documented visually in [`./design-reference.pdf`](./design-reference.pdf).
+6. User confirmed the backend stack is **Laravel (PHP)**.
+7. Inspected the user's animation reference site (`https://saidur289.github.io/travel-website-landing-page/`) and locked in its **GSAP 3.12.5 + ScrollTrigger + Lenis Smooth Scroll** choreography (`blurReveal` + elastic/bouncy springs) for the Moon Ifso landing page.
 
 ---
 
@@ -103,6 +105,51 @@ Full visual screenshots and tokens are preserved in [`./design-reference.pdf`](.
 
 ---
 
+## 3.5. Motion & Animation System (From User's Reference Site)
+
+- **Animation Reference URL:** `https://saidur289.github.io/travel-website-landing-page/`
+- **Core Motion Libraries:**
+  - **GSAP `3.12.5`** + **`ScrollTrigger`** plugin (`gsap.registerPlugin(ScrollTrigger)`)
+  - **Lenis Smooth Scroll `1.1.13`** synced directly to GSAP's ticker:
+    - `duration: 1.2`, `easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t))` (`easeOutExpo`), `smoothWheel: true`
+    - `lenis.on('scroll', ScrollTrigger.update)` + `gsap.ticker.add((time) => lenis.raf(time * 1000))` + `gsap.ticker.lagSmoothing(0)`
+    - Route all in-page anchor links (`#sizes`, `#order`, `#faq`, etc.) through `lenis.scrollTo(target, { offset: -80, duration: 1.4 })`
+- **Accessibility Guard (Mandatory):**
+  - Check `window.matchMedia('(prefers-reduced-motion: reduce)').matches` — if `true`, disable Lenis and skip entrance/scroll animations cleanly so content remains immediately visible.
+- **Signature Preset — `blurReveal` (Blur-to-Clear + Bouncy/Elastic Springs):**
+  - Animate from `{ opacity: 0, filter: 'blur(14px)', ...from }` to `{ opacity: 1, filter: 'blur(0px)', clearProps: 'filter', ...to }` with `ScrollTrigger` (`start: 'top 85%'`). Always set `clearProps: 'filter'` on completion to avoid permanent GPU compositing layers.
+- **Section-by-Section Choreography Adapted for Moon Ifso:**
+  1. **Navbar Drop-in & Scroll Glass Transition:**
+     - Nav items drop in on load (`y: -24 → 0`, blur-to-clear, `duration: 0.9`, `stagger: 0.08`, `ease: 'back.out(1.8)'`).
+     - On `window.scrollY > 40`, smoothly toggle translucent backdrop blur (`backdrop-blur-md` + `shadow-lg`).
+  2. **Hero Entrance Timeline (`gsap.timeline()`):**
+     - Hero visual settles from subtle zoom & blur (`scale: 1.18, filter: 'blur(10px)'` → `scale: 1, blur(0px)`, `duration: 2.4`, `ease: 'power3.out'`).
+     - Hero copy lines stagger upward (`.hero-stagger`, `y: 44 → 0`, `blur(14px) → 0`, `duration: 1.05`, `stagger: 0.12`, `ease: 'back.out(1.7)'`).
+     - **Hand-drawn SVG Underline Draw** (`strokeDashoffset: 240 → 0`, `duration: 1.1`, `ease: 'power2.inOut'`) under the key Bengali highlight phrase (e.g., *"এক টুকরো চাঁদ"*).
+     - Hero highlight / quick-order card elastic spring-in from right (`x: 70, y: 20, scale: 0.88, rotate: 2, blur(18px)` → settled, `duration: 1.6`, `ease: 'elastic.out(1, 0.65)'`) + staggered inner elements (`stagger: 0.06`, `back.out(2)`).
+  3. **Trust Strip & Icon Spin-Pop:**
+     - Trust badges stagger up (`y: 30 → 0`, `stagger: 0.12`, `back.out(1.7)`).
+     - Icons spin & pop in (`scale: 0, rotate: -45` → `scale: 1, rotate: 0`, `duration: 1.2`, `ease: 'elastic.out(1, 0.45)'`).
+  4. **Automatic Section Headings Reveal:**
+     - Every section's eyebrow badge + `h2` + subtitle animates in together via `blurReveal` (`y: 36 → 0`, `duration: 1`, `stagger: 0.1`, `ease: 'back.out(1.6)'`).
+  5. **7-Size Pricing Cards Elastic Entrance + Click-to-Order Feedback:**
+     - Cards pop in with slight tilt settle (`y: 70, scale: 0.9, rotate: 3` → `y: 0, scale: 1, rotate: 0`, `duration: 1.5`, `stagger: 0.12`, `ease: 'elastic.out(1, 0.7)'`).
+     - Clicking any size card selects that size, triggers a **Lenis smooth scroll** to `#order`, fires an **elastic highlight pulse** on the Order Form card (`scale: 0.97 → 1`, `duration: 0.6`, `ease: 'elastic.out(1, 0.5)'`), and displays a sleek slide-down **Toast notification** (e.g., *"2 FT (৳2,370) সিলেক্ট করা হয়েছে — এখন অর্ডার ফর্ম পূরণ করুন"*).
+  6. **Continuous Yoyo Floating Badges + Animated Number Counters:**
+     - Key floating proof badges (e.g., `2.2K+ Followers`, `64 Districts`, `100% Handmade`) pop in with `elastic.out(1, 0.45)` and then continuously bob gently (`y: ±6px to ±8px`, `duration: 2.2s–2.6s`, `repeat: -1, yoyo: true, ease: 'sine.inOut'`).
+     - Scroll-triggered numeric counters (`0 → 2200+`, `0 → 64`, `0 → 7`) animating smoothly (`duration: 2`, `ease: 'power2.out'`).
+  7. **Why Moon Ifso Checklist & Tilted Polaroid Room Gallery:**
+     - Checklist items slide in from left (`x: -34 → 0`, `duration: 0.9`, `stagger: 0.09`, `ease: 'back.out(2)'`).
+     - Room decor gallery cards drop in tilted (`rotate: -22 → -6` and `24 → 6`, `scale: 0.85 → 1`, `elastic.out(1, 0.5)`) and smoothly straighten on hover (`hover:rotate-0`).
+  8. **Feature Icons, Reviews, CTA Banner & Micro-Interactions:**
+     - Feature card icons spin-pop (`scale: 0, rotate: -90` → `scale: 1, rotate: 0`, `elastic.out(1.1, 0.4)`).
+     - Review cards stagger up (`y: 50, scale: 0.94 → 1`, `back.out(1.5)`), CTA banner elastic scales up (`scale: 0.88 → 1`, `elastic.out(1, 0.65)`), footer columns stagger in (`y: 24 → 0`).
+     - Subtle CSS accents: animated dashed SVG path (`@keyframes dashFlow`), `animate-ping` / `animate-pulse` status dots on WhatsApp/Live Stock, and smooth card lift hovers (`hover:-translate-y-1.5`, `hover:shadow-xl`).
+  9. **Production Cleanup Note:**
+     - **Do NOT** include the reference demo's floating `"Replay GSAP / Inspect Motion"` debug bar in the production Moon Ifso website.
+
+---
+
 ## 4. Tech Stack & Laravel Architecture (Locked In)
 
 > **Explicit User Requirement:** This project **MUST be built with Laravel (PHP)** — NOT Next.js/React.
@@ -110,6 +157,7 @@ Full visual screenshots and tokens are preserved in [`./design-reference.pdf`](.
 ### Stack
 - **Backend Framework:** **Laravel 11 / 12 (PHP 8.2+)**
 - **Frontend & Interactivity:** **Laravel Blade + Tailwind CSS (via Vite) + Alpine.js** (or **Livewire 3** if preferred for reactive admin tables & order form — Alpine.js + Blade is ultra-fast, lightweight, and ideal for mobile Facebook ad traffic)
+- **Motion & Smooth Scroll:** **GSAP `3.12.5` + ScrollTrigger + Lenis `1.1.13`** (bundle via npm/Vite or CDN, structured cleanly in `resources/js/motion.js` for the public landing page only — keep `/admin` crisp and instant without heavy scroll choreography)
 - **Database:** **MySQL** (for production / cPanel / VPS hosting) or **SQLite** (zero-config local dev — works identically via Laravel Eloquent & Migrations)
 - **Icons:** Lucide icons (inline SVG / Blade components) or Heroicons
 - **Admin Authentication:** Laravel built-in session authentication (e.g., `auth` middleware + custom `/admin/login` controller or Breeze) with an `is_admin` flag on `users` and a seeded default Admin account (`AdminSeeder`).
@@ -362,13 +410,15 @@ When the user instructs to start building:
    - Create migrations & Eloquent models for `ProductSize`, `District`, `StoreSetting`, `Order`, and admin user column.
    - Write `DistrictSeeder` (all 64 districts EN + BN), `ProductSizeSeeder` (7 sizes `৳970`–`৳7,470`), `StoreSettingSeeder`, and `AdminUserSeeder`.
    - Run `php artisan migrate --seed`.
-4. **Build Style #4 Landing Page (`/`):**
-   - Implement Announcement Bar, Social Proof Strip, Sticky Navbar, Hero Banner, Interactive 3-Color Light Preview (Alpine.js), 7-Size Dynamic Pricing Cards, Craftsmanship Features, Room Gallery, **Area-Based 64-District Searchable Order Form (COD / Manual bKash / Manual Nagad + WhatsApp)**, Reviews, FAQ, Footer, and Floating WhatsApp button.
+4. **Build Style #4 Landing Page (`/`) + Motion Engine (`resources/js/motion.js`):**
+   - Implement Announcement Bar, Social Proof Strip, Sticky Navbar, Hero Banner, Interactive 3-Color Light Preview (Alpine.js), 7-Size Dynamic Pricing Cards, Craftsmanship Features, Room Gallery, **Area-Based 64-District Searchable Order Form (COD / Manual bKash / Manual Nagad + WhatsApp)**, Reviews, FAQ, Footer, Toast notifications, and Floating WhatsApp button.
+   - Wire up **GSAP `3.12.5` + ScrollTrigger + Lenis `1.1.13`** (`resources/js/motion.js`) implementing every animation preset in Section 3.5 (`blurReveal`, Hero timeline + hand-drawn SVG underline, elastic size cards + click-to-order pulse, floating yoyo badges + counters, tilted polaroid room gallery, and `prefers-reduced-motion` guard).
 5. **Build Admin Panel (`/admin`):**
    - Admin login gate + 4 clean navigation tabs: Orders Management, 64-District Delivery Pricing (with Search + Division Filter + Bulk Update), 7-Size Product Pricing, and Payment/WhatsApp Settings.
 6. **Verify End-to-End:**
    - Run `npm run build` and `php artisan serve` (plus feature tests via `php artisan test`).
    - Test locally in browser (Desktop + Mobile `375px` viewport):
+     - Verify GSAP + ScrollTrigger + Lenis animations play smoothly on load & scroll (no stuck `opacity: 0` or persistent blur filters, smooth anchor scroll to `#order`, elastic card pulse + toast on size click).
      - Select different districts from the 64-district searchable dropdown (both EN & BN queries) and confirm live Delivery Charge & Grand Total updates.
      - Test COD, bKash (copy number + TrxID validation), and Nagad order submission + WhatsApp URL generation.
      - Log into `/admin`, update a district's delivery fee and a size's price, reload `/`, and verify the live landing page reflects the new values immediately.
