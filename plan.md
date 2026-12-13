@@ -25,6 +25,7 @@
 5. The user selected **Style #4 (`https://www.theoriginalmoonlamp.com/`)** — a clean, bright, high-conversion D2C moon lamp storefront — documented visually in [`./design-reference.pdf`](./design-reference.pdf).
 6. User confirmed the backend stack is **Laravel (PHP)**.
 7. Inspected the user's animation reference site (`https://saidur289.github.io/travel-website-landing-page/`) and locked in its **GSAP 3.12.5 + ScrollTrigger + Lenis Smooth Scroll** choreography (`blurReveal` + elastic/bouncy springs) for the Moon Ifso landing page.
+8. User requested **Meta (Facebook) Pixel & Ad Tracking setup** built in and controllable from `/admin/settings` so the client can paste their Pixel ID and run Facebook Ads anytime without touching code.
 
 ---
 
@@ -298,13 +299,35 @@ Clean, modern dashboard accessible via `/admin` (with login screen at `/admin/lo
    - Individual numeric input for every single district + Enable/Disable delivery toggle per district + **Save Changes** button with toast confirmation.
 3. **Tab 3 — Product Pricing (`প্রোডাক্ট ও সাইজ প্রাইসিং`):**
    - Edit all 7 sizes (`1 FT` – `4 FT`): Regular Price (`৳`), Optional Offer/Sale Price (`৳`, auto-calculates `% OFF` badge on landing page), Popular Badge toggle, and In Stock / Out of Stock toggle.
-4. **Tab 4 — Payment & Store Settings (`পেমেন্ট ও কন্টাক্ট সেটিংস`):**
-   - WhatsApp Order Number (with country code e.g. `8801XXXXXXXXX`)
-   - Facebook Page / Messenger URL
-   - **bKash Settings:** Enable/Disable toggle, Number, Account Type (`Personal` / `Merchant` / `Agent`), Custom Bengali Instructions
-   - **Nagad Settings:** Enable/Disable toggle, Number, Account Type (`Personal` / `Merchant` / `Agent`), Custom Bengali Instructions
-   - **COD Settings:** Enable/Disable toggle + optional note (e.g., advance delivery charge note if needed)
-   - Top Announcement Bar text editor
+4. **Tab 4 — Payment, Contact & Marketing Pixel Settings (`পেমেন্ট, কন্টাক্ট ও পিক্সেল সেটিংস`):**
+   - **Contact & Announcement:**
+     - WhatsApp Order Number (with country code e.g. `8801XXXXXXXXX`)
+     - Facebook Page / Messenger URL
+     - Top Announcement Bar text editor
+   - **Payment Methods (Manual):**
+     - **bKash Settings:** Enable/Disable toggle, Number, Account Type (`Personal` / `Merchant` / `Agent`), Custom Bengali Instructions
+     - **Nagad Settings:** Enable/Disable toggle, Number, Account Type (`Personal` / `Merchant` / `Agent`), Custom Bengali Instructions
+     - **COD Settings:** Enable/Disable toggle + optional note (e.g., advance delivery charge note if needed)
+   - **Marketing & Ad Tracking Pixels (Ready for Client Ads):**
+     - **Meta (Facebook) Pixel:** Enable/Disable toggle, **Meta Pixel ID** input, optional **Facebook Domain Verification** meta tag content, and optional **Conversions API (CAPI) Access Token** + **Test Event Code** (for server-side `Purchase` deduplication when the client scales ads).
+     - **Optional Extra Tracking:** Optional **TikTok Pixel ID** and **Google Tag Manager (`GTM-XXXX`)** fields so the client never needs a developer to add ad tracking later.
+
+### C. Meta Pixel & Ad Conversion Event Tracking Specification
+
+- **Conditional Injection (Public Landing Page Only):**
+  - Inject the official Meta Pixel base script inside `<head>` of `resources/views/layouts/app.blade.php` **only when `meta_pixel_enabled` is true and `meta_pixel_id` is non-empty**.
+  - **Never** load ad pixels on `/admin/*` routes.
+  - Render `<meta name="facebook-domain-verification" content="...">` when configured in Admin Settings.
+- **Safe Frontend Tracking Helper (`window.moonIfsoTrack(event, params, eventId)`):**
+  - Safely calls `fbq('track', event, params, { eventID: eventId })` only if `typeof fbq === 'function'` (zero JS errors when Pixel is not yet configured).
+- **Standard Meta E-Commerce Events Mapped to Moon Ifso:**
+  1. **`PageView`** — Fired automatically on landing page load.
+  2. **`ViewContent`** — Fired on landing page load (and when switching sizes/light colors) with `{ content_name: 'Moon Ifso Handmade Moon Wall Lamp', content_category: 'Home Decor', currency: 'BDT', value }`.
+  3. **`InitiateCheckout`** — Fired once when the customer clicks a size card (`এই সাইজ সিলেক্ট করুন`) or selects a district in the Order Form (`{ content_ids: [sizeSlug], num_items: qty, currency: 'BDT', value: grandTotal }`).
+  4. **`Purchase`** — Fired **strictly after `POST /orders` succeeds on the server**, using `eventID: order.order_code` (enabling clean browser + CAPI deduplication) and exact server-calculated `{ value: order.grand_total, currency: 'BDT', content_ids: [order.size_slug], content_type: 'product', num_items: order.quantity }`.
+  5. **`Contact`** — Fired when the visitor clicks any WhatsApp CTA / floating WhatsApp button.
+- **Optional Server-Side CAPI Hook (`app/Services/MetaConversionsService.php`):**
+  - If `meta_capi_token` is filled in `/admin/settings`, `OrderController@store` dispatches a non-blocking server-side `Purchase` event (with matching `event_id = order.order_code` and SHA-256 hashed phone/name) so iOS/ad-blocker conversions are still captured accurately. Failure to reach Meta API must **never** block or fail an order.
 
 ---
 
@@ -343,7 +366,7 @@ Clean, modern dashboard accessible via `/admin` (with login screen at `/admin/lo
 | Column | Type | Notes |
 | :--- | :--- | :--- |
 | `id` | `bigIncrements` | Primary key |
-| `key` | `string` (unique) | e.g., `announcement_text`, `whatsapp_number`, `facebook_page_url`, `cod_enabled`, `cod_note_bn`, `bkash_enabled`, `bkash_number`, `bkash_type`, `bkash_instructions_bn`, `nagad_enabled`, `nagad_number`, `nagad_type`, `nagad_instructions_bn` |
+| `key` | `string` (unique) | e.g., `announcement_text`, `whatsapp_number`, `facebook_page_url`, `cod_enabled`, `cod_note_bn`, `bkash_enabled`, `bkash_number`, `bkash_type`, `bkash_instructions_bn`, `nagad_enabled`, `nagad_number`, `nagad_type`, `nagad_instructions_bn`, `meta_pixel_enabled`, `meta_pixel_id`, `meta_domain_verification`, `meta_capi_token`, `meta_test_event_code`, `tiktok_pixel_id`, `gtm_id` |
 | `value` | `text` (nullable) | Setting value |
 | `timestamps` | `timestamps` | `created_at`, `updated_at` |
 
@@ -414,11 +437,12 @@ When the user instructs to start building:
    - Implement Announcement Bar, Social Proof Strip, Sticky Navbar, Hero Banner, Interactive 3-Color Light Preview (Alpine.js), 7-Size Dynamic Pricing Cards, Craftsmanship Features, Room Gallery, **Area-Based 64-District Searchable Order Form (COD / Manual bKash / Manual Nagad + WhatsApp)**, Reviews, FAQ, Footer, Toast notifications, and Floating WhatsApp button.
    - Wire up **GSAP `3.12.5` + ScrollTrigger + Lenis `1.1.13`** (`resources/js/motion.js`) implementing every animation preset in Section 3.5 (`blurReveal`, Hero timeline + hand-drawn SVG underline, elastic size cards + click-to-order pulse, floating yoyo badges + counters, tilted polaroid room gallery, and `prefers-reduced-motion` guard).
 5. **Build Admin Panel (`/admin`):**
-   - Admin login gate + 4 clean navigation tabs: Orders Management, 64-District Delivery Pricing (with Search + Division Filter + Bulk Update), 7-Size Product Pricing, and Payment/WhatsApp Settings.
+   - Admin login gate + 4 clean navigation tabs: Orders Management, 64-District Delivery Pricing (with Search + Division Filter + Bulk Update), 7-Size Product Pricing, and Payment / WhatsApp / **Meta Pixel & Ad Tracking Settings**.
 6. **Verify End-to-End:**
    - Run `npm run build` and `php artisan serve` (plus feature tests via `php artisan test`).
    - Test locally in browser (Desktop + Mobile `375px` viewport):
      - Verify GSAP + ScrollTrigger + Lenis animations play smoothly on load & scroll (no stuck `opacity: 0` or persistent blur filters, smooth anchor scroll to `#order`, elastic card pulse + toast on size click).
+     - Verify Meta Pixel integration: when disabled/empty -> zero console errors; when test Pixel ID is saved in `/admin/settings` -> base pixel script & `PageView`/`ViewContent`/`InitiateCheckout`/`Purchase`/`Contact` hooks fire cleanly on `/` and are NOT injected on `/admin`.
      - Select different districts from the 64-district searchable dropdown (both EN & BN queries) and confirm live Delivery Charge & Grand Total updates.
      - Test COD, bKash (copy number + TrxID validation), and Nagad order submission + WhatsApp URL generation.
      - Log into `/admin`, update a district's delivery fee and a size's price, reload `/`, and verify the live landing page reflects the new values immediately.

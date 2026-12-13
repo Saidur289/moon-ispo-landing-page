@@ -15,4 +15,5 @@ Before writing any code, read both files in the repository root:
 - **Product:** Handmade 3D Wall-Mounted Moon Lamp (7 sizes: `1 FT` ৳970 – `4 FT` ৳7,470; 3 light colors)
 - **Delivery:** Searchable 64-District Bangladesh dropdown with Admin-controlled per-district delivery charges
 - **Checkout:** Cash on Delivery (COD) + Manual bKash / Nagad (`TrxID`) + Pre-filled WhatsApp Order
+- **Ad Tracking:** Admin-configurable **Meta (Facebook) Pixel** (+ optional CAPI, Domain Verification, TikTok Pixel, GTM) with automatic `PageView`, `ViewContent`, `InitiateCheckout`, `Purchase`, and `Contact` events
 - **Language:** Bengali primary + English brand/product/pricing terms
