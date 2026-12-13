@@ -1,0 +1,17 @@
+# Moon Ifso — Handmade Moon Wall Lamp Landing Page & Admin Panel
+
+Single-product high-conversion **Laravel** landing page and password-protected **Admin Panel** for **Moon Ifso** (Dhaka, Bangladesh) — featuring **64-District Area-Based Delivery Pricing**, **Manual bKash / Nagad / Cash on Delivery**, and **WhatsApp Order Integration**.
+
+## Start Here (For Developers & AI Agents)
+
+Before writing any code, read both files in the repository root:
+
+1. **[`plan.md`](./plan.md)** — Complete discovery context, client Facebook page audit, locked-in **Laravel** tech stack, database schema (64 Bangladesh districts + 7 product sizes + orders + settings), and step-by-step build roadmap.
+2. **[`design-reference.pdf`](./design-reference.pdf)** — 4-page visual reference of the selected **Style #4** (`theoriginalmoonlamp.com`), Moon Ifso's real Facebook product visuals, color tokens, typography, and landing page section blueprint.
+
+## Quick Summary
+- **Stack:** Laravel (PHP 8.2+) + Blade + Tailwind CSS + Alpine.js + MySQL / SQLite
+- **Product:** Handmade 3D Wall-Mounted Moon Lamp (7 sizes: `1 FT` ৳970 – `4 FT` ৳7,470; 3 light colors)
+- **Delivery:** Searchable 64-District Bangladesh dropdown with Admin-controlled per-district delivery charges
+- **Checkout:** Cash on Delivery (COD) + Manual bKash / Nagad (`TrxID`) + Pre-filled WhatsApp Order
+- **Language:** Bengali primary + English brand/product/pricing terms
